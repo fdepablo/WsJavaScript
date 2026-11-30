@@ -64,12 +64,17 @@ Pasamos `saludar` sin paréntesis porque queremos que el navegador la ejecute cu
 También podemos escribir la función directamente dentro de la llamada a `addEventListener()`.
 
 ```js
+botonSaludar.addEventListener('click', function(){
+    console.log('¡Hola!');
+});
+
+
 botonSaludar.addEventListener('click', () => {
     console.log('¡Hola!');
 });
 ```
 
-Las dos formas son válidas. Una función con nombre ayuda cuando la reutilizamos, cuando su tarea crece o cuando necesitamos retirarla después. Una flecha corta resulta cómoda para una acción sencilla.
+Las dos formas son válidas. Una función con nombre ayuda cuando la reutilizamos, cuando su tarea crece o cuando necesitamos retirarla después. Una función flecha resulta cómoda para una acción sencilla.
 
 ### Relación con los ejemplos anteriores
 
@@ -218,6 +223,12 @@ En campos de texto, `change` suele producirse al confirmar el cambio, por ejempl
 El navegador pasa al manejador un objeto con información sobre lo ocurrido. Dicho evento se puede recoger o no en la función callback como parámetro de entrada. El nombre del parámetro suele llamarse `evento`, `event` o `e`. En estos ejemplos elegimos `evento` para que se lea con claridad.
 
 ```js
+boton.addEventListener('click', function(evento){
+    console.log(evento.type);
+    console.log(evento.target);
+    console.log(evento.currentTarget);
+});
+
 boton.addEventListener('click', (evento) => {
     console.log(evento.type);
     console.log(evento.target);
@@ -229,12 +240,12 @@ El objeto `evento` tiene muchas propiedades, entre las más importantes podemos 
 
 | Propiedad | Qué indica |
 | --- | --- |
-| `type` | Nombre del evento, como `'click'` |
+| `type` | Nombre del evento, como `'click'`, `'input'`, etc  |
 | `target` | Elemento donde se originó |
 | `currentTarget` | Elemento cuyo manejador se está ejecutando |
 | `key` | Tecla pulsada en un evento de teclado |
 
-En el **Ejemplo 1**, el botón contiene un `span` con texto rojo. Al pulsarlo, el clic se origina en el `span` y se propaga hasta el botón que lo contiene, donde hemos registrado el manejador. Por eso `target` es el `span` y `currentTarget` es el botón.
+Dento de **03_Objeto_Evento.js**, en el **Ejemplo 1**, el botón contiene un `span` con texto rojo. Al pulsarlo, el clic se origina en el `span` y se propaga hasta el botón que lo contiene, donde hemos registrado el manejador. Por eso `target` es el `span` y `currentTarget` es el botón.
 
 Si pulsamos directamente sobre el botón, fuera del `span`, ambos serán el botón.
 
@@ -242,9 +253,9 @@ En el **Ejemplo 2** hacemos algo parecido pero con el evento `mouseenter`.
 
 En el **Ejemplo 3** se ve como capturar eventos del teclado. Para reaccionar a Escape usamos `keydown` y comprobamos `evento.key === 'Escape'`. Para contar caracteres seguimos utilizando `input`.
 
-### Pasar argumentos propios
+### Pasar argumentos propios a una función de callback
 
-En el **Ejemplo 4**, el navegador proporciona el evento. Si queremos llamar a nuestra función con otros datos, podemos hacerlo desde dentro de la función de callback, como en este ejemplo.
+Si queremos llamar a nuestra función con otros datos, podemos hacerlo desde dentro de la función de callback, como en este ejemplo.
 
 ```js
 botonOferta.addEventListener('click', () => {
@@ -254,7 +265,30 @@ botonOferta.addEventListener('click', () => {
 
 La flecha queda registrada como manejador. Cuando pulsamos el botón, ejecuta `mostrarOferta()` con el nombre y el precio elegidos.
 
-### Cambiar el botón con `currentTarget`
+Si lo hubieramos heco de esta manera:
+```js
+// ❌ ERROR: Se ejecuta inmediatamente al cargar el script, no al hacer clic
+botonOferta.addEventListener('click', mostrarOferta('Mapa mágico', 20));
+```
+JavaScript evaluaría mostrarOferta(...) en ese mismo instante y le pasaría al addEventListener el resultado de la función (probablemente undefined), en lugar de la función en sí.
+
+### Otras razones para usar esta técnica
+
+**Reutilizar una misma función:** Puedes usar mostrarOferta(nombre, precio) en diez botones distintos, pasando valores diferentes en cada uno sin duplicar código.
+
+**Desacoplar la lógica:** Tu función mostrarOferta queda limpia y no depende del DOM ni del navegador. Puedes llamarla desde un botón, desde un temporizador o desde otra parte de tu código.
+
+**Combinar datos propios y el evento:** Si en algún momento necesitas ambos, puedes capturar el evento en la flecha y pasarlo junto a tus argumentos:
+
+```js
+botonOferta.addEventListener('click', (evento) => {
+    mostrarOferta('Mapa mágico', 20, evento);
+});
+```
+
+**Ejecutar varias acciones:** Te permite agrupar más de una instrucción en el mismo clic (por ejemplo, llamar a mostrarOferta() y además cambiar el color del botón).
+
+### Cambiar el botón con `currentTarget`. Reutilizando funciones
 
 En el **Ejemplo 5** y prueba sus dos botones. Ambos utilizan la función flecha `cambiarTexto`, guardada en una constante. Al pulsar uno, solo su texto cambiará a «¡Has pulsado el botón!».
 
@@ -281,11 +315,7 @@ formulario.addEventListener('submit', (evento) => {
 
 Normalmente, el navegador envía el formulario y navega a su destino. `preventDefault()` cancela esa acción predeterminada. El resto de nuestra función continúa ejecutándose.
 
-En este ejemplo mostramos un resumen local. **No se envía una reserva a ningún servidor.** 
-
 El campo Nombre incluye `required`. El navegador comprueba esa restricción antes de producir el evento `submit`. Si el campo está vacío, mostrará su aviso y nuestro manejador no se ejecutará. 
-
-Con `addEventListener()`, devolver `false` desde el manejador no cancela el envío como hemos visto en otras ocasiones. De esta manera, utilizamos `evento.preventDefault()` de forma explícita para impedir el envio al formulario.
 
 **Comprueba el ejemplo.** Escribe Ana, selecciona Rivendel y pulsa Reservar. Aparecerá el resumen. Prueba también con Enter desde el campo Nombre.
 
@@ -303,11 +333,11 @@ Esta es la parte del flujo de eventos que necesitamos aquí. Aunque no todos los
 
 Otra aproximación a este ejemplo sería registrar un manejador en cada botón Eliminar. Sin embargo, cada juego añadido después necesitaría su propio registro.
 
-El ejemplo presenta los juegos en una tabla con tres columnas, Juego, Nota y Acción. Las filas están dentro de `<tbody id="cuerpoTabla">`, donde registramos el manejador. Al añadir un juego creamos una fila `tr` con tres celdas `td` para el nombre, la nota y el botón Eliminar. El campo numérico permite notas del 0 al 10 con un decimal, y HTML comprueba ese rango antes de enviar el formulario.
+El ejemplo presenta los juegos en una tabla con tres columnas, Juego, Nota y Acción. Las filas están dentro de `<tbody id="cuerpoTabla">`, donde registramos el manejador. Al añadir un juego creamos una fila `tr` con tres celdas `td` para el nombre, la nota y el botón Eliminar.
 
 ### Relacionar los encabezados con sus columnas
 
-En el HTML usamos `<th>` para los encabezados de la tabla. El atributo `scope="col"` indica que ese encabezado corresponde a las celdas de su columna.
+En el HTML usamos `<th>` para los encabezados de la tabla. El atributo `scope="col"` indica que ese encabezado corresponde a las celdas de su columna. Este atributo ayuda a los lectores de pantalla a interpretar la tabla.
 
 ```html
 <th scope="col">Juego</th>
@@ -315,21 +345,19 @@ En el HTML usamos `<th>` para los encabezados de la tabla. El atributo `scope="c
 <th scope="col">Acción</th>
 ```
 
-Por ejemplo, la nota 10 de Hollow Knight está en la columna cuyo encabezado es «Nota». Esta relación ayuda a los lectores de pantalla a interpretar la tabla. `scope="col"` no cambia su apariencia ni interviene en los eventos de JavaScript.
-
 ### Identificar la acción con un atributo `data-`
 
-Los atributos que empiezan por `data-` son la **forma estándar de HTML de añadir atributos personalizados** para guardar información en los elementos. La expresión `data-*` representa esta familia de atributos. El asterisco indica la parte del nombre que elegimos nosotros y no se escribe literalmente en el atributo.
+Los atributos que empiezan por `data-` son la **forma estándar de HTML de añadir atributos personalizados** a las etiquetas HTML para guardar información en los elementos. La expresión `data-*` representa esta familia de atributos. El asterisco indica la parte del nombre que elegimos nosotros y no se escribe literalmente en el atributo.
 
 Por ejemplo, podemos elegir `data-accion`, `data-precio` o `data-id-juego`. En este ejemplo utilizamos `data-accion` para indicar qué hace cada botón.
 
-Aunque el navegador permite crear y consultar un atributo inventado como `accion="eliminar"`, ese atributo no está definido por el estándar HTML para un botón. Usar `data-accion="eliminar"` permite guardar esa misma información de forma válida y acceder a ella mediante `dataset`. Por eso utilizamos el prefijo `data-`.
+Aunque el navegador permite crear y consultar un atributo inventado como `accion="eliminar"`, ese atributo no está definido por el estándar HTML para un botón. Usar `data-accion="eliminar"` permite guardar esa misma información de forma válida y acceder a ella mediante `dataset`. Por eso utilizamos el prefijo `data-`, ya que es el estandar en la industria.
 
 ```html
 <button type="button" data-accion="eliminar">Eliminar</button>
 ```
 
-En este botón, `accion` es el nombre que hemos elegido y `'eliminar'` es el valor guardado. La propiedad `dataset` permite leer, crear y modificar los atributos `data-*` desde JavaScript.
+En este botón, `accion` es el nombre que hemos elegido y `'eliminar'` es el valor guardado. La propiedad `dataset` permite leer, crear y modificar los atributos `data-*` desde JavaScript. El nombre **accion** es una elección nuestra, pudiendo elegir la que queramos.
 
 ```js
 console.log(botonEliminar.dataset.accion); // 'eliminar'
@@ -340,8 +368,6 @@ Además de hacerlo en HTML, también podemos crear atributo `data-*` desde JavaS
 ```js
 botonEliminar.dataset.accion = 'eliminar';
 ```
-
-Esta asignación añade `data-accion="eliminar"` al botón. Si el atributo ya existiera, cambiaría su valor. El nombre **accion** es una elección nuestra, pudiendo elegir la que queramos.
 
 El atributo no elimina la fila por sí mismo, para ello hay que meterle la lógica adecuada. En nuestro caso, tenemos un manejador que utiliza el atributo `data-accion="eliminar"` para reconocer los botones de eliminar y ejecutar el código correspondiente. 
 
@@ -355,14 +381,12 @@ cuerpoTabla.addEventListener('click', (evento) => {
 });
 ```
 
-`closest()` busca un elemento que coincida con el selector pasado por parámetro, empezando por el propio elemento y continuando por sus ascendientes. Nos permite encontrar el botón aunque pulsemos un elemento dentro de él. Si no encuentra ninguno, devuelve `null`.
+`closest()` busca un elemento que coincida con el selector pasado por parámetro, empezando por el propio elemento y **continuando por sus ascendientes**. Nos permite encontrar el botón aunque pulsemos un elemento dentro de él. Si no encuentra ninguno, devuelve `null`. En nuestra llamada a `closest()`, este selector permite localizar el botón de eliminar partiendo del elemento donde se originó el clic.
 
 El selector `button[data-accion="eliminar"]` que le pasamos por parámetro, es un selector CSS que también podemos utilizar desde JavaScript. Selecciona elementos que cumplan estas dos condiciones a la vez.
 
 - `button` indica que el elemento debe ser un botón.
 - `[data-accion="eliminar"]` indica que debe tener el atributo `data-accion` con el valor exacto `eliminar`.
-
-El texto del botón no interviene en la búsqueda. Aunque ponga «Borrar juego», coincide porque es un `button` y tiene `data-accion="eliminar"`.
 
 Por ejemplo, estos elementos no cumplirían con el selector.
 
@@ -373,11 +397,30 @@ Por ejemplo, estos elementos no cumplirían con el selector.
 
 El primer elemento es un botón, pero el valor de `data-accion` es `editar`. El segundo tiene el valor `eliminar`, pero es un enlace.
 
-En nuestra llamada a `closest()`, este selector permite localizar el botón de eliminar partiendo del elemento donde se originó el clic.
+### ¿Qué pasa si haces clic en el nombre del juego o en la nota en vez del boton?
 
-### Cancelar una acción y detener la propagación
+Hay que tener en cuenta que el evento `click` esta en está escuchando en todo el `<tbody>` (cuerpoTabla), se disparará cuando el usuario haga clic en cualquier parte de la tabla, no solo en los botones.
 
-`preventDefault()` cancela una acción del navegador, como enviar un formulario. 
+Por ello, usamos esta sentencia para solo quedarnos con los eventos que han sido pulsado desde el boton con la `data-accion=eliminar`.
+
+```js
+  const botonEliminar = evento.target.closest('button[data-accion="eliminar"]');
+```
+
+Al ejecutar `evento.target.closest('button[data-accion="eliminar"]')`, JavaScript busca hacia arriba (en los elementos padres) si hay algún botón de eliminar que contenga esa celda.
+
+### ¿Por qué usar closest() y no comprobar directamente evento.target?
+
+Porque en proyectos reales, dentro de un botón suele haber más etiquetas HTML, por ejemplo un icono:
+
+```html
+<button type="button" data-accion="eliminar">
+    <i class="icono-basura"></i> Eliminar
+</button>
+```
+Si el usuario hace clic justo encima del icono, evento.target será la etiqueta `<i>`, no el `<button>`. Si hubieras comprobado `evento.target.dataset.accion === 'eliminar'`, habría fallado. Con `closest()`, aunque hagas clic en el icono interior, sube un nivel, encuentra el `<button>` padre y funciona siempre.
+
+**Nota extra:** Además, esta estructura deja tu tabla lista por si en el futuro añades otro botón distinto en la misma fila, como un `data-accion="editar"`.
 
 **Comprueba el ejemplo.** Elimina un juego inicial, añade otro y elimínalo también. Ambos funcionan con el mismo manejador del cuerpo de la tabla.
 
@@ -394,11 +437,9 @@ contar.removeEventListener('click', sumarPulsacion);
 
 No ejecutamos `sumarPulsacion()` al registrarla ni al retirarla. Escribir una nueva flecha con el mismo contenido tampoco sirve para retirar el manejador, ya que sería otra función. 
 
-
-
 ### Ejecutar una acción una vez
 
-Podemos utilizar el tercer argumento de `addEventListener()` para indicar opciones, como ejecutar el manejador una sola vez.
+Podemos utilizar el tercer argumento de `addEventListener()` para indicar opciones, como ejecutar el manejador una sola vez. Esto es para evitar usar `removeEventListener()`.
 
 ```js
 regalo.addEventListener('click', () => {
@@ -414,11 +455,9 @@ Esta limitación dura mientras está abierta esta versión de la página. Al rec
 ## Buenas prácticas que aplicamos
 
 - Registrar eventos desde JavaScript con `addEventListener()` y cargar el archivo externo con `defer`.
-- Obtener referencias explícitas al DOM y usar `const` cuando no se reasignan.
-- Usar botones para las acciones, ya que también se pueden activar mediante el teclado.
+- Obtener referencias explícitas al DOM (con `getElementById()`) y usar `const` cuando no se reasignan.
 - Indicar `type="button"` en botones que no envían formularios y `type="submit"` en los que sí.
-- Asociar etiquetas `label` a los campos con `for` y mostrar resultados comprensibles en la página.
-- Usar `textContent` para mostrar texto, incluido el escrito por el usuario.
+- Asociar etiquetas `label` a los campos con `for`.
 - Aprovechar atributos HTML como `required`, `maxlength` y `disabled`.
 - Mantener funciones cortas y nombres que describan su acción.
 
