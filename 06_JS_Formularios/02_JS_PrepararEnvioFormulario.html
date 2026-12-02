@@ -1,63 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
+    <title>Preparar y enviar datos del formulario</title>
 
-<script type="application/javascript">
-
-// Antes de enviar, elegimos el destino según el radio marcado.
-function prepararEnvio(){
-    const formulario = document.getElementById("formulario");
-    const seleccionado = document.querySelector('input[name="servidor"]:checked');
-    // action indica dónde se enviarán los datos. Son rutas de ejemplo del mismo servidor.
-    formulario.action = seleccionado.value;
-}
-
-// Preparamos una vista previa de los parámetros a partir de los controles del formulario.
-function verParametros(){
-    const formulario = document.getElementById("formulario");
-
-    // FormData recoge los controles con name, omite los deshabilitados y los radios o casillas sin marcar.
-    // Conserva los valores repetidos, como varias asignaturas. No valida ni envía los datos.
-    const datos = new FormData(formulario);
-
-    // URLSearchParams convierte estos datos en parámetros y codifica sus valores para una URL.
-    const parametros = new URLSearchParams(datos);
-
-    // toString() obtiene la cadena final de parámetros, sin el signo ? inicial.
-    console.log(parametros.toString());
-
-    // Recorremos cada pareja. [nombre, valor] separa sus dos componentes en variables.
-    // Si un nombre se repite, como asignaturas, aparece en varias vueltas.
-    for(const [nombre_parametro, valor_parametro] of parametros){
-        console.log(nombre_parametro + ": " + valor_parametro);
-    }
-
-    // get() devuelve el primer valor del nombre indicado por "name", o null si no existe.
-    console.log("Ciudad seleccionada:", parametros.get("ciudad"));
-    // getAll() devuelve un array con todos sus valores, o [] si no hay ninguno.
-    console.log("Asignaturas seleccionadas:", parametros.getAll("asignaturas"));
-    // Solo mostramos la vista previa; aquí no enviamos el formulario.
-    // Al pulsar Alta, el navegador prepara por su cuenta los datos del envío.
-}
-
-</script>
+    <script src="js/02_PrepararEnvioFormulario.js" defer></script>
 </head>
 
 <body>
     
-    <h1>Leer y utilizar los datos de un formulario</h1>
+    <h1>Preparar y enviar datos del formulario</h1>
     <h2>Elegir el destino con radios y JavaScript</h2>
-    <form name="formulario" id="formulario" action="" method="get" onsubmit="prepararEnvio()">
+    <form name="formulario" id="formulario" action="" method="get">
         
         <!-- Aplica el destino seleccionado y permite el envío del formulario. -->
         <input type="submit" name="accion" value="Alta"/>
 
         <!-- Prepara y muestra los parámetros en consola, sin enviar el formulario. -->
-        <input type="button" value="Ver parámetros" onclick="verParametros()"/>
+        <input type="button" id="verParametros" value="Ver parámetros por consola"/>
         
         <table>
             <tr>
@@ -111,6 +73,7 @@ function verParametros(){
 
     <hr>
     <h2>Elegir el destino con dos botones, sin JavaScript</h2>
+    <p>El anterior formulario elegiamos el 'action' a traves de JavaScript.</p>
     <p>Este formulario es independiente del anterior. Cada botón envía su campo Nombre a una ruta diferente.</p>
     <form id="formularioBotones" action="/recursoServidorA" method="get">
         <label for="nombreBotones">Nombre:</label>

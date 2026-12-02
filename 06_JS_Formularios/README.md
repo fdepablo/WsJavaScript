@@ -2,23 +2,20 @@
 
 Un formulario permite recoger datos mediante campos de texto, selectores, radios y casillas. JavaScript puede leer esas elecciones, comprobarlas y mostrar al usuario qué debe corregir.
 
-En DOM aprendimos a acceder a los controles y preparar sus datos. En eventos vimos cómo escuchar `submit` y cancelar el envío habitual. Aquí practicaremos la lectura de cada control y la validación de los datos.
-
-Cada HTML carga su archivo JavaScript desde `js` con `defer`, para ejecutarlo cuando el HTML ya está construido. El CSS se mantiene en el archivo externo `css/formularios.css`.
-
-Abre los ejemplos con el navegador o con Live Server. El ejemplo 01 solo muestra un resumen local. Los ejemplos 02 y 03 permiten el envío normal al servidor cuando los datos son válidos.
+En DOM aprendimos a localizar elementos. En eventos vimos cómo escuchar `submit` y cancelar el envío habitual. Aquí practicaremos la lectura de los controles y la validación de los datos.
 
 ## Recorrido
 
 | Ejemplo | Qué aprenderás |
 | --- | --- |
 | [01 Leer datos del formulario](01_JS_LeerDatosFormulario.html) | Leer texto, opciones, radios y casillas y mostrar un resumen |
-| [02 Validación con HTML](02_JS_ValidacionHTML.html) | Aprovechar las restricciones del navegador y comprobarlas con `reportValidity()` |
-| [03 Validación con JavaScript](03_JS_ValidacionJavaScript.html) | Añadir reglas propias y mostrar todos los errores junto a los campos |
+| [02 Preparar y enviar datos del formulario](02_JS_PrepararEnvioFormulario.html) | Previsualizar parámetros GET y elegir el destino del envío, muy util en AJAX |
+| [03 Validación con HTML](03_JS_ValidacionHTML.html) | Aprovechar las restricciones del navegador y comprobarlas con `reportValidity()` |
+| [04 Validación con JavaScript](04_JS_ValidacionJavaScript.html) | Añadir reglas propias y mostrar todos los errores junto a los campos |
 
 ## 01 Leer datos del formulario
 
-El ejemplo prepara una visita a una feria de videojuegos. Cambia las opciones antes de pulsar Mostrar resumen. Las selecciones se consultan al enviar el formulario, de modo que el resumen refleja las elecciones actuales.
+El ejemplo prepara una visita a una feria de videojuegos.
 
 ### Leer valores y selecciones
 
@@ -30,6 +27,8 @@ El ejemplo prepara una visita a una feria de videojuegos. Cambia las opciones an
 | Grupo de radios | Buscamos el radio marcado con `:checked` y leemos su `.value` |
 | Varias casillas | Seleccionamos las marcadas con `querySelectorAll()` y recorremos sus valores |
 
+### Accediendo al "radio"
+
 Un radio permite elegir una opción entre varias. Los radios de un grupo comparten `name`. Las casillas permiten marcar varias opciones de forma independiente.
 
 ```js
@@ -40,7 +39,7 @@ Si no hay ningún radio seleccionado, `turno` será `null`. Antes de consultar s
 
 En las casillas, `.value` no indica si están marcadas. Para saberlo utilizamos `.checked` o el selector `:checked`.
 
-### Diferenciar el texto visible y el valor
+### Accediendo al "select"
 
 En el selector aparece «Hollow Knight», pero su valor es `hollow-knight`. El valor es el dato que se utilizaría en el envío, mientras que el texto visible es lo que ve el usuario.
 
@@ -52,29 +51,149 @@ console.log(juego.value); // hollow-knight
 
 `selectedIndex` indica la posición de la opción seleccionada y empieza en 0. En este selector siempre hay una opción elegida.
 
-### Mostrar un texto cuando el campo está vacío
 
-En el resumen utilizamos esta expresión para mostrar el nombre o un texto alternativo si no se ha escrito ninguno.
+## 02 Preparar y enviar datos del formulario
 
-```js
-nombre.value.trim() || 'Sin indicar'
-```
+El ejemplo anterior lee cada control por separado para mostrar un resumen. Aquí recogemos los datos de una vez y vemos cómo quedan en la URL de un envío GET. El atributo **name** de cada campo determina el nombre del parámetro. El **id** identifica el elemento en la página, por ejemplo, para enlazar una etiqueta con su campo.
 
-`nombre.value` obtiene el texto del campo y `trim()` elimina los espacios del principio y del final. Si el resultado es una cadena vacía, el operador `||` utiliza el texto de la derecha, que en este caso es `'Sin indicar'`. Si queda un nombre, utiliza ese nombre.
+### Recoger los datos con FormData
 
-| Contenido del campo | Resultado en el resumen |
+~~~js
+const formulario = document.getElementById('formulario');
+const datos = new FormData(formulario);
+~~~
+
+`FormData` recoge los datos actuales del formulario como parejas de nombre y valor. No necesitamos recorrer sus controles manualmente.
+
+Para los controles de este ejemplo:
+
+- Recoge los campos que tienen `name`.
+- Incluye solo los radios y las casillas marcados.
+- Conserva varios valores con el mismo nombre si elegimos varias asignaturas.
+- No incluye controles deshabilitados con `disabled`.
+- No incluye los botones de envío cuando lo construimos así, sin indicar un botón concreto.
+
+Si no marcamos ninguna asignatura, no se añade ese parámetro. Un campo de texto vacío con `name` sí se recoge, con un valor vacío.
+
+Por ejemplo, si marcamos Encantamientos y Pociones, se conservan las dos parejas:
+
+~~~text
+asignaturas → Encantamientos
+asignaturas → Pociones
+~~~
+
+**FormData no valida ni envía nada por sí solo.** En este ejemplo se construye al pulsar Ver parámetros para obtener una vista previa de los valores actuales. Usaremos este objeto más adelante con AJAX.
+
+### Convertir los datos a parámetros
+
+`URLSearchParams` permite preparar parejas de nombre y valor para una cadena de consulta. Recibe los datos recogidos y se ocupa de los separadores y la codificación:
+
+~~~js
+const parametros = new URLSearchParams(datos);
+console.log(parametros.toString());
+~~~
+
+`toString()` produce una cadena sin el signo `?` inicial. Por ejemplo, con Ana, New York, Servidor A, dos asignaturas y las observaciones vacías:
+
+~~~text
+nombre=Ana&ciudad=New+York&servidor=%2FrecursoServidorA&asignaturas=Encantamientos&asignaturas=Pociones&observaciones=
+~~~
+
+El signo `=` separa el nombre de su valor y `&` separa los parámetros. Repetir `asignaturas` conserva las dos selecciones; no se sustituye una por otra.
+
+#### Recorrer y consultar los parámetros
+
+En `verParametros()` también recorremos `parametros` para mostrar cada dato por separado:
+
+~~~js
+for (const [nombre, valor] of parametros) {
+    console.log(nombre + ': ' + valor);
+}
+~~~
+
+Cada vuelta recibe una pareja. La escritura `[nombre, valor]` se llama **desestructuración**: guarda el primer componente en `nombre` y el segundo en `valor`.
+
+Por ejemplo, si elegimos Hogsmeade y marcamos Encantamientos y Pociones, entre los resultados veremos:
+
+~~~text
+ciudad: Hogsmeade
+asignaturas: Encantamientos
+asignaturas: Pociones
+~~~
+
+Si conocemos el nombre del parámetro, podemos consultarlo sin recorrer todos:
+
+~~~js
+console.log(parametros.get('ciudad'));          // 'Hogsmeade' si la hemos seleccionado.
+console.log(parametros.getAll('asignaturas')); // ['Encantamientos', 'Pociones'] si marcamos ambas.
+~~~
+
+`get()` devuelve el primer valor de ese nombre, o `null` si no existe. `getAll()` devuelve un array con todos sus valores; si no marcamos ninguna asignatura, devuelve `[]`. Para leer todas las asignaturas utilizamos `getAll()`, porque `get()` solo devolvería la primera.
+
+Estas consultas no envían ni modifican los datos: solo permiten leerlos.
+
+### Espacios y caracteres especiales
+
+Un carácter escrito por el usuario no debe confundirse con los separadores de los parámetros. Por eso los valores se codifican:
+
+| Valor escrito | Parámetro generado por URLSearchParams |
 | --- | --- |
-| `"Ana"` | `Nombre: Ana` |
-| `""` | `Nombre: Sin indicar` |
-| `"   "` | `Nombre: Sin indicar` |
-| `"  Ana  "` | `Nombre: Ana` |
+| `Ana & Luis` | `nombre=Ana+%26+Luis` |
+| `New York` | `ciudad=New+York` |
+| `A+B` | `observaciones=A%2BB` |
 
-Esto solo decide qué mostramos en el resumen. No modifica el valor del campo ni lo convierte en obligatorio.
+- `%26` representa el signo `&` que forma parte del valor.
+- `URLSearchParams` escribe los espacios como `+`.
+- `%2B` representa el signo más (+), para distinguirlo de un espacio.
 
-**Comprueba el ejemplo.** Si no eliges turno ni actividades, el resumen muestra «Sin elegir» y «Ninguna». El contenido se muestra con `textContent`, por lo que un texto escrito por el usuario se presenta como texto y no se interpreta como HTML.
+También puedes encontrar espacios escritos como `%20`. Al leer una cadena de consulta, `URLSearchParams` interpreta tanto `New+York` como `New%20York` como «New York». Esto no significa que `+` represente un espacio en cualquier parte de una URL.
+
+### Qué hace cada botón
+
+| Botón | Qué ocurre al pulsarlo |
+| --- | --- |
+| Ver parámetros | Recoge los datos con FormData y muestra la cadena en consola. No valida ni envía. |
+| Alta | Aplica el destino seleccionado y permite el envío, sin validar los campos. |
+
+Al enviar, el evento `submit` ejecuta la función `prepararEnvio()`. 
 
 
-## 02 Validación con HTML
+El botón Alta también aporta un dato al envío:
+
+~~~html
+<input type="submit" name="accion" value="Alta">
+~~~
+
+Al pulsarlo, su `name` y su `value` forman el parámetro `accion=Alta`. Esto permite al servidor identificar la acción solicitada.
+
+En cambio, al pulsar Ver parámetros usamos `new FormData(formulario)` sin indicar un botón de envío. Por eso la vista previa recoge los campos, pero no incluye `accion=Alta`.
+
+### Elegir el destino con dos botones sin JavaScript
+
+El HTML incluye un segundo formulario independiente para comparar otra opción: cada botón de envío indica su propio destino con `formaction`.
+
+~~~html
+<form action="/recursoServidorA" method="get">
+    <label for="nombreBotones">Nombre:</label>
+    <input type="text" id="nombreBotones" name="nombre">
+    <button type="submit" formaction="/recursoServidorA">Enviar al servidor A</button>
+    <button type="submit" formaction="/recursoServidorB">Enviar al servidor B</button>
+</form>
+~~~
+
+El atributo `formaction` del botón pulsado tiene prioridad sobre el `action` del formulario. Los dos botones envían los datos del mismo formulario, pero a rutas distintas.
+
+### Cómo probar el ejemplo 02
+
+1. Abre el HTML con Live Server y la consola con F12.
+2. Deja Nombre vacío y pulsa Ver parámetros: aparecerá `nombre=` porque recoger datos no exige que estén completos.
+3. Escribe un nombre, elige una ciudad y cambia de servidor.
+4. Marca dos asignaturas y pulsa Ver parámetros. Comprueba que aparecen las dos y solo el servidor elegido.
+5. Desmarca todas las asignaturas y repite: no debe aparecer el parámetro asignaturas.
+6. Prueba «Ana & Luis», «New York» y «A+B» en los campos correspondientes y observa la codificación.
+7. Si pruebas Alta, recuerda que este ejemplo no valida los campos y que la ruta de servidor es ilustrativa.
+
+## 03 Validación con HTML
 
 Validar consiste en comprobar que los datos cumplen unas reglas. Para las comprobaciones habituales podemos empezar por los atributos HTML.
 
@@ -85,13 +204,13 @@ Validar consiste en comprobar que los datos cumplen unas reglas. Para las compro
 | `minlength` y `maxlength` | Los límites de longitud de un texto |
 | `min`, `max` y `step` | El rango y los incrementos permitidos en campos numéricos |
 
-El selector de turno tiene una opción inicial con `value=""`. Como también lleva `required`, el usuario debe elegir un turno con un valor no vacío.
+El `selec` de turno tiene una opción inicial con `value=""`. Como también lleva `required`, el usuario debe elegir un turno con un valor no vacío.
 
 Estas comprobaciones tienen límites. Un correo con formato válido no garantiza que exista, y `required` en un campo de texto no rechaza por sí solo una cadena de espacios. Las reglas propias se pueden añadir con JavaScript.
 
 ### Qué sucede al pulsar el botón
 
-Al pulsar Enviar inscripción o enviar con Enter, el navegador comprueba las restricciones antes de producir `submit`. Si hay errores, muestra su aviso y nuestro manejador de `submit` no se ejecuta. Si los datos son válidos, el navegador continúa con el envío. No utilizamos `preventDefault()` en este manejador porque la validación HTML ya bloquea los intentos incorrectos.
+Al pulsar Enviar inscripción o enviar con Enter, el navegador comprueba las restricciones antes de producir `submit`. Si hay errores, muestra su aviso y nuestro manejador de `submit` no se ejecuta. Si los datos son válidos, el navegador continúa con el envío.
 
 El otro botón utiliza este método para comprobar los campos sin solicitar un envío.
 
@@ -101,9 +220,7 @@ const correcto = formulario.reportValidity();
 
 `reportValidity()` muestra los avisos del navegador y devuelve `true` si se cumplen las reglas o `false` si hay errores. Tampoco envía el formulario y el texto de los avisos depende del navegador y de su idioma.
 
-**Comprueba el ejemplo.** Prueba campos vacíos, un correo sin arroba, cinco entradas y un turno sin elegir. Después corrígelos y utiliza el botón 'Ver avisos sin enviar' para comprobarlos sin navegar. Al pulsar 'Enviar inscripción' con datos válidos, se inicia la petición al servidor.
-
-## 03 Validación con JavaScript
+## 04 Validación con JavaScript
 
 En este ejemplo pedimos un nombre y un correo repetido. Queremos mostrar todos los errores junto a los campos y añadir una regla de que los dos correos coincidan, ya que HTML no lo hace por si solo.
 
@@ -133,7 +250,7 @@ El ejemplo limpia los errores personalizados antes de cada comprobación. Despu�
 
 ### Consultar el resultado
 
-`campo.checkValidity()` devuelve si el campo cumple sus restricciones, incluidas las personalizadas. Si falla, también produciría un evento `invalid`, que no necesitamos manejar aquí.
+`campo.checkValidity()` devuelve si el campo cumple sus restricciones, tanto las HTML como las personalizadas. Si falla, también produciría un evento `invalid`, que no necesitamos manejar aquí.
 
 `campo.validationMessage` contiene el mensaje de validación del campo. Usamos ese texto o un mensaje propio para completar los párrafos de error mediante `textContent`.
 
@@ -141,22 +258,7 @@ Comprobamos todos los campos antes de decidir si el registro es válido. Así mo
 
 **Comprueba el ejemplo.** Prueba todos los campos vacíos, un nombre con espacios, un correo inválido y dos correos distintos. Después usa Ana con dos correos iguales. Al enviar, el navegador debe continuar hacia el destino del formulario.
 
-## Otras consideraciones
-
-`preventDefault()` no es obligatorio en todos los formularios. En el ejemplo 01 lo usamos porque solo queremos mostrar el resumen. En el 02, el navegador impide el envío cuando fallan las restricciones HTML, sin que tengamos que cancelarlo desde JavaScript.
-
-En el 03 hemos elegido `novalidate` para gestionar nuestros mensajes. Por eso comprobamos los datos en el manejador de `submit` y llamamos a `evento.preventDefault()` únicamente si hay errores. Cuando son correctos, dejamos que el evento continúe y el navegador realiza el envío normal.
-
-Los formularios de validación llevan `method="post"` y un `action` de ejemplo, `/inscripciones` o `/registros`. Debes sustituir esa ruta por la de tu servidor cuando lo prepares. Se envían los controles que tengan `name` y cumplan las reglas habituales de envío del navegador.
-
-El servidor no forma parte de estos ejemplos. Live Server permite servir los archivos estáticos, pero no implementa el procesamiento de esas peticiones POST. Mientras no exista el recurso de destino, un envío válido producirá una página de error.
-
 ## Buenas prácticas
-
-- Escuchar `submit` en el formulario para cubrir el botón y el envío mediante Enter.
-- Mostrar errores comprensibles junto a los campos y conservar los valores para poder corregirlos.
-- Retirar los mensajes de éxito cuando los datos cambian.
-- Recordar que `.value` es texto, también en un campo numérico. Para operar podemos convertirlo o consultar `.valueAsNumber`.
 
 La validación del navegador mejora la experiencia del usuario, pero puede evitarse o manipularse. En una aplicación real, **el servidor también debe validar los datos**.
 

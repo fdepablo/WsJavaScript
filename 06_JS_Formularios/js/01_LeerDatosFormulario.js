@@ -10,19 +10,20 @@ formulario.addEventListener('submit', (evento) => {
     // Evitamos que el formulario se envíe y la página se recargue.
     evento.preventDefault();
 
-    // Buscamos las selecciones actuales cuando se solicita el resumen.
+    // Seleccionamos el "radio"
     const turno = formulario.querySelector('input[name="turno"]:checked');
+    // Seleccionamos los "checkbox" y las ponemos sus nombres en un array
     const actividades = formulario.querySelectorAll('input[name="actividades"]:checked');
     const nombresActividades = [];
     for (const actividad of actividades) {
         nombresActividades.push(actividad.value);
     }
-
-    // `value` contiene el dato y `text` el texto visible de la opción.
+    
     const opcion = juego.options[juego.selectedIndex];
     // `checked` indica si una casilla está marcada, no su propiedad `value`.
     const quiereAvisos = avisos.checked ? 'Sí' : 'No';
 
+    // `value` contiene el dato y `text` el texto visible de la opción.
     resumen.textContent = `Nombre: ${nombre.value.trim() || 'Sin indicar'}
                         Juego: ${opcion.text} (valor al servidor: ${juego.value})
                         Turno: ${turno === null ? 'Sin elegir' : turno.value}
