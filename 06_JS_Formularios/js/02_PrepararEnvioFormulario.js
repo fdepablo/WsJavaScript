@@ -21,10 +21,10 @@ function verParametros() {
     const parametros = new URLSearchParams(datos);
 
     // toString() obtiene la cadena final de parámetros, sin el signo ? inicial.
-    console.log(parametros.toString());
+    console.log(`toString(): ${parametros.toString()}`);
 
     // Recorremos cada pareja. [nombre, valor] separa sus dos componentes en variables.
-    // Si un nombre se repite, como asignaturas, aparece en varias vueltas.
+    console.log("Recorriendo todos los parametros:")
     for(const [nombre_parametro, valor_parametro] of parametros){
         console.log(nombre_parametro + ": " + valor_parametro);
     }

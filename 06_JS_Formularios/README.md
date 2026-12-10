@@ -2,7 +2,7 @@
 
 Un formulario permite recoger datos mediante campos de texto, selectores, radios y casillas. JavaScript puede leer esas elecciones, comprobarlas y mostrar al usuario qué debe corregir.
 
-En DOM aprendimos a localizar elementos. En eventos vimos cómo escuchar `submit` y cancelar el envío habitual. Aquí practicaremos la lectura de los controles y la validación de los datos.
+En DOM aprendimos a localizar elementos. En eventos vimos cómo escuchar `submit` y cancelar el envío habitual. Aquí practicaremos la lectura y la validación de los datos.
 
 ## Recorrido
 
@@ -54,7 +54,7 @@ console.log(juego.value); // hollow-knight
 
 ## 02 Preparar y enviar datos del formulario
 
-El ejemplo anterior lee cada control por separado para mostrar un resumen. Aquí recogemos los datos de una vez y vemos cómo quedan en la URL de un envío GET. El atributo **name** de cada campo determina el nombre del parámetro. El **id** identifica el elemento en la página, por ejemplo, para enlazar una etiqueta con su campo.
+El ejemplo anterior lee cada control por separado para mostrar un resumen. Aquí recogemos los datos de una vez y vemos cómo quedan en la URL de un envío GET. El atributo **name** de cada campo determina el nombre del parámetro a enviar al servidor. El **id** identifica el elemento en la página dentro del arbol DOM.
 
 ### Recoger los datos con FormData
 
@@ -153,7 +153,7 @@ También puedes encontrar espacios escritos como `%20`. Al leer una cadena de co
 | Botón | Qué ocurre al pulsarlo |
 | --- | --- |
 | Ver parámetros | Recoge los datos con FormData y muestra la cadena en consola. No valida ni envía. |
-| Alta | Aplica el destino seleccionado y permite el envío, sin validar los campos. |
+| Alta | Aplica el destino seleccionado y permite el envío.|
 
 Al enviar, el evento `submit` ejecuta la función `prepararEnvio()`. 
 
@@ -204,7 +204,7 @@ Validar consiste en comprobar que los datos cumplen unas reglas. Para las compro
 | `minlength` y `maxlength` | Los límites de longitud de un texto |
 | `min`, `max` y `step` | El rango y los incrementos permitidos en campos numéricos |
 
-El `selec` de turno tiene una opción inicial con `value=""`. Como también lleva `required`, el usuario debe elegir un turno con un valor no vacío.
+El `select` de turno tiene una opción inicial con `value=""`. Como también lleva `required`, el usuario debe elegir un turno con un valor no vacío.
 
 Estas comprobaciones tienen límites. Un correo con formato válido no garantiza que exista, y `required` en un campo de texto no rechaza por sí solo una cadena de espacios. Las reglas propias se pueden añadir con JavaScript.
 
@@ -226,9 +226,9 @@ En este ejemplo pedimos un nombre y un correo repetido. Queremos mostrar todos l
 
 ### Mostrar nuestros mensajes
 
-El formulario utiliza `novalidate` para desactivar los avisos automáticos al enviar. Esto permite que nuestro manejador de `submit` se ejecute también cuando hay campos incorrectos. Las restricciones HTML siguen disponibles para consultarlas desde JavaScript. 
+El formulario utiliza `novalidate` para desactivar los avisos automáticos al enviar. Esto permite que nuestro manejador de `submit` se ejecute también cuando hay campos incorrectos. Las restricciones HTML siguen disponibles para consultarlas desde JavaScript, solo desactiva los avisos automáticos. 
 
-De esta manera, atributos como required y type="email" siguen definiendo cuándo un campo es válido, pero `novalidate` evita que el navegador bloquee automáticamente el envío y muestre sus avisos.
+De esta manera, atributos como required y type="email" siguen definiendo cuándo un campo es válido, pero `novalidate` evita que el navegador anule automáticamente el envío y muestre sus avisos.
 
 Cada campo tiene un párrafo para su error y además utilizamos atributos de accesibilidad como `aria-describedby` que relaciona ese párrafo con el campo y `aria-invalid` que indica si hemos detectado un error. También llevamos el foco al primer campo incorrecto de manera automática.
 
@@ -250,13 +250,11 @@ El ejemplo limpia los errores personalizados antes de cada comprobación. Despu�
 
 ### Consultar el resultado
 
-`campo.checkValidity()` devuelve si el campo cumple sus restricciones, tanto las HTML como las personalizadas. Si falla, también produciría un evento `invalid`, que no necesitamos manejar aquí.
+`campo.checkValidity()` devuelve si el campo cumple sus restricciones, tanto las HTML como las personalizadas. Si falla, también produciría un evento `invalid`, que en estos ejemplos no manejamos.
 
 `campo.validationMessage` contiene el mensaje de validación del campo. Usamos ese texto o un mensaje propio para completar los párrafos de error mediante `textContent`.
 
 Comprobamos todos los campos antes de decidir si el registro es válido. Así mostramos todos los problemas en el mismo intento. Si se modifica algún dato, retiramos los mensajes anteriores y pedimos comprobar de nuevo.
-
-**Comprueba el ejemplo.** Prueba todos los campos vacíos, un nombre con espacios, un correo inválido y dos correos distintos. Después usa Ana con dos correos iguales. Al enviar, el navegador debe continuar hacia el destino del formulario.
 
 ## Buenas prácticas
 

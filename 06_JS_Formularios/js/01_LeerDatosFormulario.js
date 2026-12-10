@@ -10,15 +10,16 @@ formulario.addEventListener('submit', (evento) => {
     // Evitamos que el formulario se envíe y la página se recargue.
     evento.preventDefault();
 
-    // Seleccionamos el "radio"
+    // Seleccionamos el "radio" seleccionado
     const turno = formulario.querySelector('input[name="turno"]:checked');
-    // Seleccionamos los "checkbox" y las ponemos sus nombres en un array
+    // Seleccionamos los "checkbox" seleccionados y las ponemos sus nombres en un array
     const actividades = formulario.querySelectorAll('input[name="actividades"]:checked');
     const nombresActividades = [];
     for (const actividad of actividades) {
         nombresActividades.push(actividad.value);
     }
     
+    // Seleccionamos la opción del "select" elegida
     const opcion = juego.options[juego.selectedIndex];
     // `checked` indica si una casilla está marcada, no su propiedad `value`.
     const quiereAvisos = avisos.checked ? 'Sí' : 'No';
