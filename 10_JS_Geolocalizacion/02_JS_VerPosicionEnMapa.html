@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ver mi posición en el mapa</title>
+</head>
+<body>
+    <h1>Ver mi posición en el mapa</h1>
+    <button type="button" id="obtener">Obtener posición</button>
+    <p id="resultado" role="status"></p>
+    <a id="mapa" hidden>Ver en Google Maps</a>
+
+    <script>
+        const obtener = document.getElementById('obtener');
+        const resultado = document.getElementById('resultado');
+        const mapa = document.getElementById('mapa');
+
+        function mostrarPosicion(posicion) {
+            const latitud = posicion.coords.latitude;
+            const longitud = posicion.coords.longitude;
+            resultado.textContent = 'Latitud: ' + latitud + ' | Longitud: ' + longitud;
+            // Google Maps recibe las coordenadas cuando se abre el enlace.
+            const coordenadas = latitud + ',' + longitud;
+            mapa.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(coordenadas);
+            mapa.hidden = false;
+            obtener.disabled = false;
+        }
+
+        function mostrarError(error) {
+            if (error.code === 1) {
+                resultado.textContent = 'El navegador no ha permitido acceder a tu ubicación.';
+            } else {
+                resultado.textContent = 'No se ha podido obtener tu ubicación.';
+            }
+            obtener.disabled = false;
+        }
+
+        obtener.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                resultado.textContent = 'Geolocalización no disponible. Abre la página en localhost o con HTTPS.';
+                return;
+            }
+
+            mapa.hidden = true;
+            obtener.disabled = true;
+            resultado.textContent = 'Solicitando la ubicación…';
+
+            // El navegador llamará a una de estas funciones cuando tenga un resultado.
+            navigator.geolocation.getCurrentPosition(mostrarPosicion, mostrarError);
+        });
+    </script>
+</body>
+</html>

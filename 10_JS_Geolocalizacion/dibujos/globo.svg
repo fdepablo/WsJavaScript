@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="280" viewBox="0 0 510 280" role="img" aria-labelledby="titulo descripcion">
+  <title id="titulo">Latitud y longitud en un globo</title>
+  <desc id="descripcion">Dos puntos muestran los signos de las coordenadas. El primero está a 40 grados norte y 4 grados oeste. El segundo está a 20 grados sur y 30 grados este.</desc>
+  <rect x="1" y="1" width="508" height="278" rx="12" fill="#ffffff" stroke="#d3dce6"/>
+  <circle cx="170" cy="142" r="115" fill="#eef6ff" stroke="#60768b" stroke-width="2"/>
+  <line x1="55" y1="142" x2="312" y2="142" stroke="#006a63" stroke-width="2"/>
+  <path d="M170 27V257 M170 48H307" fill="none" stroke="#315994" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M164 68L133 56H40" fill="none" stroke="#981c43" stroke-width="2"/>
+  <circle cx="164" cy="68" r="4" fill="#981c43"/>
+  <path d="M224 181L276 214H307" fill="none" stroke="#765100" stroke-width="2"/>
+  <circle cx="224" cy="181" r="4" fill="#765100"/>
+  <g font-family="system-ui, sans-serif" font-size="16">
+    <text x="29" y="47" fill="#981c43" font-weight="bold">40° N, 4° O</text>
+    <text x="318" y="53" fill="#315994">Meridiano de Greenwich</text>
+    <text x="322" y="147" fill="#006a63">Ecuador</text>
+    <text x="318" y="219" fill="#765100" font-weight="bold">20° S, 30° E</text>
+  </g>
+</svg>

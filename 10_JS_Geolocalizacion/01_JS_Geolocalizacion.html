@@ -3,59 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Geolocalización 1</title>
-    <style>
-        body { font: 1rem/1.5 Arial, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
-        button, input { padding: .5rem; margin: .3rem; }
-        #mapa { height: 420px; width: 100%; background: #eee; }
-    </style>
+    <title>Obtener mi posición</title>
 </head>
 <body>
-    <h1>Geolocalización 1</h1>
-    <p>Solicita una posición al pulsar el botón. Consulta la teoría en el README.</p>
+    <h1>Obtener mi posición</h1>
     <button type="button" id="obtener">Obtener posición</button>
-    <p id="mensaje" role="status"></p>
-    <p id="coordenadas"></p>
+    <p id="resultado" role="status"></p>
+
     <script>
-        const mensaje = document.getElementById('mensaje');
-        const coordenadas = document.getElementById('coordenadas');
-
         const obtener = document.getElementById('obtener');
-
-        function disponible() {
-            if (!window.isSecureContext) {
-                mensaje.textContent = 'Abre la página con HTTPS o en localhost.';
-                return false;
-            }
-            if (!navigator.geolocation) {
-                mensaje.textContent = 'La geolocalización no está disponible en este navegador.';
-                return false;
-            }
-            return true;
-        }
+        const resultado = document.getElementById('resultado');
 
         function mostrarPosicion(posicion) {
             const latitud = posicion.coords.latitude;
             const longitud = posicion.coords.longitude;
-            coordenadas.textContent = 'Latitud: ' + latitud + ' | Longitud: ' + longitud +
-                ' | Precisión estimada: ' + Math.round(posicion.coords.accuracy) + ' metros.';
-            mensaje.textContent = 'Posición recibida.';
+            resultado.textContent = 'Latitud: ' + latitud + ' | Longitud: ' + longitud;
+            obtener.disabled = false;
+        }
+
+        function mostrarError(error) {
+            if (error.code === 1) {
+                resultado.textContent = 'El navegador no ha permitido acceder a tu ubicación.';
+            } else {
+                resultado.textContent = 'No se ha podido obtener tu ubicación.';
+            }
+            obtener.disabled = false;
         }
 
         obtener.addEventListener('click', function () {
-            if (!disponible()) return;
+            if (!navigator.geolocation) {
+                resultado.textContent = 'Geolocalización no disponible. Abre la página en localhost o con HTTPS.';
+                return;
+            }
 
             obtener.disabled = true;
-            coordenadas.textContent = '';
-            mensaje.textContent = 'Esperando permiso o ubicación…';
-            // El resultado llega más tarde a una de estas dos funciones.
-            navigator.geolocation.getCurrentPosition(function (posicion) {
-                obtener.disabled = false;
-                mostrarPosicion(posicion);
-            }, function (error) {
-                obtener.disabled = false;
-                mensaje.textContent = 'No se ha obtenido la posición. Revisa permisos y conexión.';
-            }, { timeout: 10000 });
+            resultado.textContent = 'Solicitando la ubicación…';
+
+            // El navegador llamará a una de estas funciones cuando tenga un resultado.
+            navigator.geolocation.getCurrentPosition(mostrarPosicion, mostrarError);
         });
     </script>
 </body>
