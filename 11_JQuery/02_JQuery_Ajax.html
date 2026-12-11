@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leer un JSON con jQuery</title>
+</head>
+<body>
+    <h1>Leer un disco del catálogo</h1>
+    <button type="button" id="cargar">Cargar primer disco</button>
+    <p id="mensaje" role="status"></p>
+
+    <script src="lib/jquery-4.1.0.min.js"></script>
+    <script>
+        const mensaje = $('#mensaje');
+
+        $('#cargar').on('click', function () {
+            mensaje.text('Cargando el catálogo…');
+
+            $.ajax({
+                url: 'ficheros/musica.json',
+                dataType: 'json'
+            }).done(function (catalogo) {
+                // jQuery ya ha convertido la respuesta JSON en un objeto.
+                const disco = catalogo.CATALOG.CD[0];
+                mensaje.text(disco.TITLE + ' — ' + disco.ARTIST);
+            }).fail(function () {
+                mensaje.text('No se ha podido cargar el catálogo.');
+            });
+        });
+    </script>
+</body>
+</html>

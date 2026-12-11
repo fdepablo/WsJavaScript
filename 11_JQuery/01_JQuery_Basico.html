@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleccionar elementos y responder a un clic</title>
+    <style>
+        .destacada { background-color: #ffec99; color: #242424; }
+    </style>
+</head>
+<body>
+    <h1>Lista de canciones</h1>
+    <ul id="lista">
+        <li class="cancion">Mediterráneo</li>
+        <li class="cancion">Ojalá</li>
+        <li class="cancion">Entre dos aguas</li>
+    </ul>
+    <form id="formulario">
+        <label for="titulo">Título de la canción</label>
+        <input type="text" id="titulo" required>
+        <button type="submit">Añadir canción</button>
+    </form>
+    <button type="button" id="destacar">Destacar canciones</button>
+    <p id="mensaje" role="status"></p>
+
+    <script src="lib/jquery-4.1.0.min.js"></script>
+    <script>
+        const titulo = $('#titulo');
+        const mensaje = $('#mensaje');
+
+        $('#formulario').on('submit', function (evento) {
+            evento.preventDefault();
+            const nombre = titulo.val().trim();
+
+            if (nombre === '') {
+                mensaje.text('Escribe el título de la canción.');
+                return;
+            }
+
+            // Creamos un elemento y colocamos el título como texto.
+            const cancion = $('<li>').addClass('cancion').text(nombre);
+            $('#lista').append(cancion);
+            titulo.val('');
+            mensaje.text('Canción añadida.');
+        });
+
+        $('#destacar').on('click', function () {
+            // Al pulsar, el selector también encuentra las canciones añadidas.
+            $('.cancion').addClass('destacada');
+            mensaje.text('Las canciones están destacadas.');
+        });
+    </script>
+</body>
+</html>
