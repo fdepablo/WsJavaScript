@@ -1,4 +1,4 @@
-# AJAX y JSON
+# 09 · AJAX y JSON
 
 En este apartado aprenderemos cómo una página puede comunicarse con un servidor y actualizar su contenido sin recargarse por completo. Primero veremos qué es AJAX y cómo funciona, después cómo ejecutar los ejemplos y, finalmente, cómo representar datos con JSON.
 
@@ -57,15 +57,15 @@ Los ejemplos utilizan rutas relativas a la subcarpeta `ficheros`, como `./ficher
 ### Visual Studio Code y Live Server
 
 1. Abre la carpeta raíz del workspace en Visual Studio Code y comprueba que tienes instalada la extensión Live Server.
-2. Dentro de `08_AJAX`, pulsa con el botón derecho sobre el HTML y elige **Open with Live Server**.
-3. Si Live Server está utilizando el puerto 5500, la dirección del primer ejemplo será `http://localhost:5500/08_AJAX/01_JS_AJAX.html`.
+2. Dentro de `09_AJAX`, pulsa con el botón derecho sobre el HTML y elige **Open with Live Server**.
+3. Si Live Server está utilizando el puerto 5500, la dirección del primer ejemplo será `http://localhost:5500/09_AJAX/01_JS_AJAX.html`.
 4. Para detenerlo, pulsa el indicador del puerto en la barra inferior de Visual Studio Code.
 
-Live Server sirve los archivos del ejemplo, como `fichero.txt`, `musica.xml` y `musica.json`. No necesitas una base de datos para estas peticiones. Si abres únicamente la carpeta `08_AJAX` como raíz del servidor, la URL ya no incluirá `/08_AJAX/` pero las rutas relativas de estos ejemplos seguirán funcionando.
+Live Server sirve los archivos del ejemplo, como `fichero.txt`, `musica.xml` y `musica.json`. No necesitas una base de datos para estas peticiones. Si abres únicamente la carpeta `09_AJAX` como raíz del servidor, la URL ya no incluirá `/09_AJAX/` pero las rutas relativas de estos ejemplos seguirán funcionando.
 
 ### Apache
 
-Copia el contenido de `08_AJAX` a una carpeta `JS` dentro de la raíz de documentos de Apache, por ejemplo `htdocs`. Arranca el servidor y abre `http://localhost/JS/01_JS_AJAX.html` si utiliza el puerto 80.
+Copia el contenido de `09_AJAX` a una carpeta `JS` dentro de la raíz de documentos de Apache, por ejemplo `htdocs`. Arranca el servidor y abre `http://localhost/JS/01_JS_AJAX.html` si utiliza el puerto 80.
 
 Conserva la subcarpeta `ficheros` con los archivos de datos. Las rutas relativas seguirán funcionando.
 

@@ -1,4 +1,4 @@
-# 09 · Web Storage en JavaScript
+# 08 · Web Storage en JavaScript
 
 Web Storage permite guardar datos **en el navegador** mediante parejas de clave y valor. Una clave es el nombre con el que identificamos un dato; el valor es la información que guardamos.
 
