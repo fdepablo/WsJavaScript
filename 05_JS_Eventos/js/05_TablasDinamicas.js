@@ -40,9 +40,10 @@ formulario.addEventListener('submit', (evento) => {
     // Añadimos un atributo `data-accion` para identificar el botón en el manejador de eventos.
     botonEliminar.dataset.accion = 'eliminar';
     botonEliminar.textContent = 'Eliminar';
-    // Quedaria el boton finalmente así <button type="button" data-accion="eliminar">Eliminar</button>
+    // Quedaria el botón finalmente así <button type="button" data-accion="eliminar">Eliminar</button>
     celdaAccionEliminar.append(botonEliminar);
-    // Otra manera hubiera sido añadir directamente el evento de eliminar
+    // Notese que no hemos añadido ningún evento al botón, ya que lo añadiremos a la tabla
+    // Otra manera hubiera sido añadir el evento y su función aquí.
 
     //Creamos la fila y la añadimos al `tbody` de la tabla
     //append acepta varios parámetros de entrada

@@ -1,4 +1,4 @@
-// Ejemplo 1 — Comprobar una inscripción.
+// Ejemplo 03 — Comprobar una inscripción.
 const formulario = document.getElementById('formulario');
 const resultado = document.getElementById('resultado');
 const comprobar = document.getElementById('comprobar');

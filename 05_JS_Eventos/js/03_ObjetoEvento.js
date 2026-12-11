@@ -6,7 +6,7 @@ const informacion = document.getElementById('informacion');
 // El navegador entrega el objeto del evento como argumento.
 const mostrarEvento = (evento) => {
     // `target` indica el origen y `currentTarget` el elemento cuyo manejador se ejecuta.
-    informacion.textContent = `Resultado del evento → Evento: ${evento.type}. Origen: ${evento.target.tagName}. Manejador en: ${evento.currentTarget.tagName}.`;
+    informacion.textContent = `Resultado del evento → Evento: ${evento.type}. Origen (target): ${evento.target.tagName}. Manejador (CurrentTarget) en: ${evento.currentTarget.tagName}.`;
 };
 
 // La misma función escrita de forma tradicional.
