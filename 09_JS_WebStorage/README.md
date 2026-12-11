@@ -1,4 +1,4 @@
-﻿# 09 · Web Storage en JavaScript
+# 09 · Web Storage en JavaScript
 
 Web Storage permite guardar datos **en el navegador** mediante parejas de clave y valor. Una clave es el nombre con el que identificamos un dato; el valor es la información que guardamos.
 
@@ -115,7 +115,7 @@ if (texto !== null) {
 
 También se pueden guardar arrays de esta forma. Guardar un objeto directamente con setItem() no conserva su estructura: normalmente obtendríamos el texto '[object Object]'.
 
-JSON.parse() puede fallar si el texto no es JSON válido. Además, un JSON válido puede tener una estructura distinta de la esperada: conviene comprobar sus campos. El ejemplo de contactos hace ambas comprobaciones y omite las entradas dañadas sin borrarlas.
+JSON.parse() puede fallar si el texto no es JSON válido. Además, un JSON válido puede tener una estructura distinta de la esperada: conviene comprobar sus campos.
 
 Cambiar el objeto recuperado no modifica automáticamente el almacenamiento: hay que volver a guardarlo con setItem().
 
@@ -136,56 +136,41 @@ Para distinguir los datos de cada ejemplo usamos prefijos, como ejemplo11:person
 
 ### Ejemplo 01 Local Storage
 
-[01_JS_Localstorage.html](01_JS_Localstorage.html) guarda nombre, apellidos, edad y un contador. Guarda una persona, recarga y pulsa Cargar. Después cierra la pestaña y abre otra vez la misma dirección: normalmente podrás recuperar sus datos.
+[01_JS_Localstorage.html](01_JS_Localstorage.html) guarda un nombre. Escribe «Ana», pulsa Guardar, recarga la página y pulsa Recuperar. El campo volverá a mostrar «Ana». Cierra la pestaña, abre otra vez la misma dirección y pulsa Recuperar para comprobar que el nombre sigue guardado.
 
-El botón de borrado elimina únicamente nombre, apellido, edad y contador bajo el prefijo ejemplo11:persona:. No elimina contactos. Las claves antiguas sin prefijo, si ya las tenías, no se migran ni se borran.
+Pulsa Borrar y después Recuperar. Verás el mensaje «No hay ningún nombre guardado». El botón elimina solo la clave del nombre.
 
 ### Ejemplo 02 Session Storage
 
-[02_JS_SessionStorage.html](02_JS_SessionStorage.html) mantiene el mismo código, pero utiliza sessionStorage. Recarga y comprueba que conserva los datos. Para comparar pestañas, abre la dirección en una pestaña nueva independiente, sin duplicar la actual ni restaurarla.
+[02_JS_SessionStorage.html](02_JS_SessionStorage.html) repite el ejercicio anterior con sessionStorage. Escribe «Ana», pulsa Guardar, recarga la página y pulsa Recuperar. El nombre sigue guardado.
 
-La función ejecutar() de ambos ejemplos agrupa el manejo de errores: recibe una función con la operación y le proporciona el almacenamiento dentro de un try...catch. Así también se controla un posible fallo al acceder a window.localStorage o window.sessionStorage.
+Cierra la pestaña y escribe la misma dirección en una pestaña nueva, sin restaurar la anterior. Al pulsar Recuperar verás «No hay ningún nombre guardado». Si repites esa prueba con el ejemplo 01, podrás recuperar el nombre guardado en localStorage.
 
-### Ejemplo 03 Contactos
+### Ejemplo 03 Guardar una partida
 
-[03_JS_WebStorage.html](03_JS_WebStorage.html) permite añadir, editar y eliminar contactos. Cada contacto es un objeto convertido a JSON bajo una clave como Contacts:1.
+[03_JS_GuardarPartida.html](03_JS_GuardarPartida.html) guarda una partida con el nombre del jugador y su nivel. El programa reúne los dos datos en un objeto, lo convierte a texto con JSON.stringify() y lo guarda en localStorage. Al cargar, JSON.parse() recupera el objeto y sus campos vuelven al formulario.
 
-El programa carga las claves que cumplen /^Contacts:\d+$/, comprueba los objetos, los ordena por identificador y crea las filas de la tabla. Al guardar, convierte el objeto a JSON; al eliminar, borra solo su clave.
+Escribe «Luna» y el nivel 3. Guarda la partida, recarga la página y pulsa Cargar partida. Volverás a ver «Luna» y el nivel 3. Si cambias el nivel a 4 y guardas otra vez, el nivel 4 sustituye al 3.
 
-Se conserva el formato anterior de los contactos: id, first_name, last_name y email. La antigua clave Contacts:index ya no es necesaria; se calcula el siguiente identificador a partir de las claves existentes. No se borra esa clave antigua automáticamente.
-
-Los datos se muestran con textContent para que se interpreten como texto. Las acciones son botones y el formulario evita la recarga con preventDefault().
+Pulsa Borrar partida y luego Cargar partida. Verás «No hay ninguna partida guardada». El botón solo borra la clave de la partida.
 
 ## 9. Cómo probar los ejemplos
 
 1. Abre la carpeta del workspace con Live Server o un servidor local equivalente.
 2. Mantén el mismo servidor y puerto durante las pruebas.
 3. Guarda datos y prueba las recargas, la carga y el borrado.
-4. En contactos, prueba añadir, editar, descartar y eliminar.
+4. En el ejemplo de la partida, prueba a guardar un nivel nuevo y comprueba que sustituye al anterior.
 5. Abre las herramientas del navegador con F12 y busca Aplicación o Almacenamiento para inspeccionar las claves.
 
 Evita abrir los archivos directamente mediante file://: el comportamiento del almacenamiento en esas direcciones no es uniforme entre navegadores.
 
 ## 10. Límites y errores habituales
 
-- **La API puede existir y aun así fallar.** Las políticas del navegador pueden bloquear el acceso y el espacio disponible es limitado. Por eso usamos try...catch, en lugar de comprobar solo typeof Storage.
+- **La API puede existir y aun así fallar.** Las políticas del navegador pueden bloquear el acceso y el espacio disponible es limitado.
 - **Las operaciones son síncronas.** Mientras se realizan, ocupan el hilo de JavaScript. Web Storage es apropiado para cantidades pequeñas; para datos más grandes o consultas complejas existe IndexedDB.
 - **No es un lugar para secretos.** El JavaScript del mismo origen puede acceder a estos datos; no guardes contraseñas ni trates lo almacenado como información fiable o protegida.
 - **No hay transacciones entre varias claves.** Si guardar varios campos falla a mitad, pueden quedar cambios parciales. Estos ejemplos son didácticos.
-- **Varias pestañas pueden interferir.** El ejemplo de contactos relee antes de guardar, pero no garantiza escrituras simultáneas sin conflictos. No es una base de datos multiusuario.
-
-## Ampliación El evento storage
-
-Cuando otra página modifica un almacenamiento compartido, podemos recibir el evento storage. No se dispara en la misma ventana que realizó el cambio.
-
-~~~js
-window.addEventListener('storage', function (evento) {
-    console.log('Clave modificada:', evento.key);
-    console.log('Nuevo valor:', evento.newValue);
-});
-~~~
-
-Con localStorage permite reaccionar a cambios de otras pestañas del mismo origen. Con sessionStorage no comunica pestañas independientes; se limita a documentos que comparten su área de sesión, como ciertos marcos de una misma pestaña. Los ejemplos no implementan actualización automática entre pestañas.
+- **Varias pestañas pueden interferir.** Si guardas la partida desde dos pestañas del mismo origen, ambas escriben en la misma clave y queda el último guardado.
 
 ## Documentación
 

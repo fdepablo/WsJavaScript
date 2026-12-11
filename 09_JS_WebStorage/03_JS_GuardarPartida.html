@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guardar una partida</title>
+</head>
+<body>
+    <h1>Guardar una partida</h1>
+    <p>Guarda el jugador y su nivel. Después recarga la página y pulsa Cargar partida.</p>
+
+    <form id="formulario">
+        <p>
+            <label for="jugador">Jugador</label>
+            <input type="text" id="jugador" required>
+        </p>
+        <p>
+            <label for="nivel">Nivel</label>
+            <input type="number" id="nivel" min="1" step="1" required>
+        </p>
+        <button type="submit">Guardar partida</button>
+        <button type="button" id="cargar">Cargar partida</button>
+        <button type="button" id="borrar">Borrar partida</button>
+    </form>
+    <p id="mensaje" role="status"></p>
+
+    <script>
+        const clave = 'webStorage:partida';
+        const formulario = document.getElementById('formulario');
+        const jugador = document.getElementById('jugador');
+        const nivel = document.getElementById('nivel');
+        const mensaje = document.getElementById('mensaje');
+
+        formulario.addEventListener('submit', function (evento) {
+            evento.preventDefault();
+
+            const partida = {
+                jugador: jugador.value,
+                nivel: nivel.valueAsNumber
+            };
+
+            // Convertimos el objeto a texto para guardarlo en localStorage.
+            const texto = JSON.stringify(partida);
+            localStorage.setItem(clave, texto);
+            mensaje.textContent = 'Partida guardada.';
+        });
+
+        document.getElementById('cargar').addEventListener('click', function () {
+            const texto = localStorage.getItem(clave);
+
+            if (texto === null) {
+                mensaje.textContent = 'No hay ninguna partida guardada.';
+                return;
+            }
+
+            // Convertimos el texto de nuevo en un objeto para recuperar sus campos.
+            const partida = JSON.parse(texto);
+            jugador.value = partida.jugador;
+            nivel.value = partida.nivel;
+            mensaje.textContent = 'Partida cargada.';
+        });
+
+        document.getElementById('borrar').addEventListener('click', function () {
+            localStorage.removeItem(clave);
+            formulario.reset();
+            mensaje.textContent = 'Partida borrada.';
+        });
+    </script>
+</body>
+</html>
